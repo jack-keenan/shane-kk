@@ -1,10 +1,10 @@
 // SHA-256 of the correct answer. The gift details are AES-GCM encrypted with a
 // key derived from the answer, so nothing is readable via view-source.
-const ANSWER_HASH = "8e6dbcb8a3461e581f3859d45d8cb900814b396f76566d227c2d668e30c62828";
+const ANSWER_HASH = "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce";
 const VAULT = {
-  salt: "wyUPCLPi6ZARMs3a7/jdhQ==",
-  iv: "B1H1i223bvJox5V9",
-  ct: "iqTFAFaPUdFA0GyGFL9TARlopNfg8u7ZeyqZYWbUm9Js4zYHJK20k+f/7loxguOt4IZfRGdL6d5yYOjp/QeBJExspEAQ1+Qi5nQKrly3WJOMxiNrJMvtAsjGqQQ=",
+  salt: "rsuLvYBL4SBv1avfdPvxuQ==",
+  iv: "kUIMqMRr3CdUKM27",
+  ct: "2qZTzp6A++3RhiC5GbnBxXYPqch3LPWe5QQAyXiAsSrnm9Pfgz8AoK+AYaDwVhUcj5yZVFyGiJdZEPt5h5/LOuu2bZHKMulvfwecspf9C8yhPcroiP24MYZoJ24=",
   iterations: 200000,
 };
 
