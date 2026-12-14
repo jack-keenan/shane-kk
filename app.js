@@ -43,7 +43,7 @@ function setStatus(text, cls) {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const answer = input.value.trim();
+  const answer = input.value.replace(/\s+/g, "").replace(/^d=/i, "");
   if (!answer) return;
 
   setStatus("> VERIFYING...", "");
