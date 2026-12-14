@@ -62,9 +62,27 @@ form.addEventListener("submit", async (e) => {
   padlock.classList.add("open");
   input.disabled = true;
 
-  const [gift] = await Promise.all([decryptGift(answer), sleep(1800)]);
-  reveal(gift);
+  const giftPromise = decryptGift(answer);
+  await sleep(1200);
+  await spin();
+  reveal(await giftPromise);
+  hideSpinner();
 });
+
+// Full-screen spinning photo between "ACCESS GRANTED" and the reveal.
+async function spin() {
+  const spinner = document.getElementById("spinner");
+  spinner.hidden = false;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  await sleep(reduced ? 1500 : 3400);
+}
+
+async function hideSpinner() {
+  const spinner = document.getElementById("spinner");
+  spinner.classList.add("out");
+  await sleep(500);
+  spinner.hidden = true;
+}
 
 function reveal(gift) {
   document.getElementById("amount").textContent = gift.amount;

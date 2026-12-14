@@ -146,6 +146,35 @@ body.locked {
 }
 
 /* =========================================================
+   SPIN TRANSITION (between locked and unlocked)
+   ========================================================= */
+.spinner {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, #1f5c3a 0%, #050805 75%);
+  animation: fade-in 0.4s ease-out both;
+}
+.spinner.out { animation: fade-out 0.5s ease-in forwards; }
+.spin-img {
+  width: min(70vw, 70vh);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 6px solid #ffd76a;
+  box-shadow: 0 0 60px rgba(255, 215, 106, 0.6);
+  animation: spin-in 3s cubic-bezier(.3, 0, .2, 1) both;
+}
+
+@keyframes spin-in {
+  0%   { transform: scale(0.05) rotate(0deg); }
+  70%  { transform: scale(1) rotate(1800deg); }
+  85%  { transform: scale(1.08) rotate(1800deg); }
+  100% { transform: scale(1) rotate(1800deg); }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* =========================================================
    UNLOCKED / CHRISTMAS THEME
    ========================================================= */
 body.unlocked {
