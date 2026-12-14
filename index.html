@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RESTRICTED // Kris Kindle Vault</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+  <!-- ============ LOCKED VIEW ============ -->
+  <main id="vault" class="vault">
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <header class="vault-header">
+      <div class="padlock" aria-hidden="true">
+        <div class="shackle"></div>
+        <div class="lock-body"><span class="keyhole"></span></div>
+      </div>
+      <h1>ACCESS RESTRICTED</h1>
+      <p class="classified">CLASSIFIED // KRIS-KINDLE // EYES ONLY</p>
+    </header>
+
+    <section class="terminal">
+      <p class="line">&gt; Connecting to secure vault<span class="dots"></span></p>
+      <p class="line">&gt; Payload detected: <span class="hl">1 x gift [ENCRYPTED]</span></p>
+      <p class="line">&gt; Encryption scheme: <span class="hl">RSA</span></p>
+      <p class="line">&gt; Recovered public parameters:</p>
+
+      <pre class="params">
+  p = 61
+  q = 53
+  e = 17</pre>
+
+      <p class="line">&gt; To decrypt the payload you must supply the <span class="hl">private exponent d</span>.</p>
+
+      <details class="hint">
+        <summary>[ hint 1 ]</summary>
+        <p>n = p &middot; q &nbsp;&nbsp;and&nbsp;&nbsp; &phi;(n) = (p &minus; 1)(q &minus; 1)</p>
+      </details>
+      <details class="hint">
+        <summary>[ hint 2 ]</summary>
+        <p>d is the modular inverse of e: &nbsp;d &middot; e &equiv; 1 (mod &phi;(n)).<br>
+           The extended Euclidean algorithm will get you there.</p>
+      </details>
+
+      <form id="unlock-form" class="unlock" autocomplete="off">
+        <label for="answer">&gt; d =</label>
+        <input id="answer" name="answer" type="text" inputmode="numeric" spellcheck="false" autofocus>
+        <span class="cursor" aria-hidden="true">_</span>
+        <button type="submit">UNLOCK</button>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <!-- ============ UNLOCKED VIEW ============ -->
+  <main id="gift" class="gift" hidden>
+    <div class="snow" aria-hidden="true"></div>
+
+    <div class="gift-inner">
+      <p class="eyebrow">&#127876; Merry Christmas! &#127876;</p>
+      <h1>Your Kris Kindle present is&hellip;</h1>
+
+      <div class="card">
+        <div class="ribbon" aria-hidden="true"></div>
+        <p class="amount" id="amount"></p>
+        <p class="what" id="what"></p>
+        <p class="place" id="place"></p>
+        <p class="where" id="where"></p>
+      </div>
+
+      <p class="signoff">Buon appetito! &#127837;&#127863;</p>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

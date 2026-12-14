@@ -1,0 +1,111 @@
+// SHA-256 of the correct answer. The gift details are AES-GCM encrypted with a
+// key derived from the answer, so nothing is readable via view-source.
+const ANSWER_HASH = "8e6dbcb8a3461e581f3859d45d8cb900814b396f76566d227c2d668e30c62828";
+const VAULT = {
+  salt: "wyUPCLPi6ZARMs3a7/jdhQ==",
+  iv: "B1H1i223bvJox5V9",
+  ct: "iqTFAFaPUdFA0GyGFL9TARlopNfg8u7ZeyqZYWbUm9Js4zYHJK20k+f/7loxguOt4IZfRGdL6d5yYOjp/QeBJExspEAQ1+Qi5nQKrly3WJOMxiNrJMvtAsjGqQQ=",
+  iterations: 200000,
+};
+
+const enc = new TextEncoder();
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", enc.encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function decryptGift(answer) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(answer), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: b64(VAULT.salt), iterations: VAULT.iterations, hash: "SHA-256" },
+    base,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(VAULT.iv) }, key, b64(VAULT.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+const form = document.getElementById("unlock-form");
+const input = document.getElementById("answer");
+const status = document.getElementById("status");
+const terminal = document.querySelector(".terminal");
+const padlock = document.querySelector(".padlock");
+
+function setStatus(text, cls) {
+  status.textContent = text;
+  status.className = "status " + (cls || "");
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const answer = input.value.trim();
+  if (!answer) return;
+
+  setStatus("> VERIFYING...", "");
+  const hash = await sha256Hex(answer);
+
+  if (hash !== ANSWER_HASH) {
+    setStatus("> ACCESS DENIED. Incorrect private key.", "denied");
+    terminal.classList.remove("shake");
+    void terminal.offsetWidth; // restart animation
+    terminal.classList.add("shake");
+    input.select();
+    return;
+  }
+
+  setStatus("> ACCESS GRANTED. Decrypting payload...", "granted");
+  padlock.classList.add("open");
+  input.disabled = true;
+
+  const [gift] = await Promise.all([decryptGift(answer), sleep(1800)]);
+  reveal(gift);
+});
+
+function reveal(gift) {
+  document.getElementById("amount").textContent = gift.amount;
+  document.getElementById("what").textContent = gift.what;
+  document.getElementById("place").textContent = gift.place;
+  document.getElementById("where").textContent = gift.where;
+
+  document.getElementById("vault").hidden = true;
+  document.getElementById("gift").hidden = false;
+  document.body.className = "unlocked";
+  document.title = "🎄 Merry Christmas! 🎁";
+
+  makeSnow();
+  confettiBurst();
+}
+
+function makeSnow() {
+  const snow = document.querySelector(".snow");
+  const glyphs = ["❄", "❅", "❆", "•"];
+  for (let i = 0; i < 60; i++) {
+    const f = document.createElement("span");
+    f.className = "flake";
+    f.textContent = glyphs[i % glyphs.length];
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = 8 + Math.random() * 18 + "px";
+    f.style.animationDuration = 6 + Math.random() * 10 + "s";
+    f.style.animationDelay = -Math.random() * 15 + "s";
+    snow.appendChild(f);
+  }
+}
+
+function confettiBurst() {
+  const colors = ["#ffd76a", "#d4002a", "#ffffff", "#2ecc71", "#ff8fa3"];
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement("span");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+    c.style.animationDelay = Math.random() * 0.8 + "s";
+    c.addEventListener("animationend", () => c.remove());
+    document.body.appendChild(c);
+  }
+}
